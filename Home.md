@@ -98,7 +98,9 @@ that commit with the version number; then you also merge back to
 `develop`, and delete the release branch.
 
 For example, here's the git flow for an Infernal release, depending on
-HMMER and Easel. Suppose Infernal is currently at 1.1.2, HMMER is currently at 3.2.1, and Easel is currently at
+HMMER and Easel. (This is just an outline to show the logic, see the
+release 00CHECKLIST in release-notes/00CHECKLIST for the complete list
+of what to do for a release, including testing.) Suppose Infernal is currently at 1.1.2, HMMER is currently at 3.2.1, and Easel is currently at
 0.2.3. Suppose we decide this release will be Infernal 1.2, and it depends on some new features in HMMER so we need to make a new HMMER 3.2.2 release, but we can use the last stable Easel release as it is. Then first we go over to Easel and just make a tag: 
 
 ```bash
@@ -107,7 +109,6 @@ HMMER and Easel. Suppose Infernal is currently at 1.1.2, HMMER is currently at 3
    $ git tag -a infernal-1.2
    $ git push origin infernal-1.2
 ```
-
 then we go over to make a new release from HMMER3's `h3-develop` branch:
 
 ```bash
@@ -116,34 +117,59 @@ then we go over to make a new release from HMMER3's `h3-develop` branch:
      # change version numbers to 3.2.2; also dates, copyrights
    $ git commit -a -m "Version number bumped to 3.2.2"
      # do and commit any other work needed to test/stabilize H3 release
-   $ git checkout h3-master
-   $ git merge --no-ff release-3.2.2
-   $ git tag -a 3.2.2
-   $ git tag -a infernal-1.2    # This records that Infernal 1.2 release depends on HMMER 3.2.2
-     # Now merge release branch back to develop...
-   $ git checkout h3-develop
-   $ git merge --no-ff release-3.2.2
-   $ git branch -d release-3.2.2
-```
 
-and finally, we do the same pattern on Infernal itself:
+```
+then go over and make a new release from Infernal's `develop` branch:
 
 ```bash 
    $ cd infernal
    $ git checkout -b release-1.2 develop
      # change version numbers to 1.2; also dates, copyrights
    $ git commit -a -m "Version number bumped to 1.2"
-     # do and commit any other work needed to test/stabilize Infernal release
+     # do and commit any other work needed to test/stabilize Infernal release.
+     # See release-notes/00CHECKLIST for instructions. 
+```
+ 
+Now proceed with the rest of the release process for Infernal (see release-notes/00CHECKLIST).
+We do this before merging the HMMER release branch updates we just made (version number etc.)
+back to `h3-master` and `h3-develop`, in case
+there's some change we need to make in the HMMER release branch based
+on what we find during the testing described in the 00CHECKLIST. 
+
+When you're finished with the 00CHECKLIST, we then merge the release branches as follows:
+
+```bash 
+   $ cd hmmer
+   $ git checkout h3-master
+   $ git merge --no-ff release-3.2.2
+   $ git tag -a 3.2.2
+   $ git push origin 3.2.2
+   $ git tag -a infernal-1.2    # This records that Infernal 1.2 release depends on HMMER 3.2.2
+   $ git push origin infernal-1.2
+   $ git push
+     # Now merge release branch back to h3-develop...
+   $ git checkout h3-develop
+   $ git merge --no-ff release-3.2.2
+   $ git push
+   $ git branch -d release-3.2.2
+```
+
+and finally, we do the same pattern on Infernal itself:
+
+```bash 
+   $ cd ..
    $ git checkout master
    $ git merge --no-ff release-1.2
    $ git tag -a 1.2
+   $ git push origin 1.2
       # Now merge release branch back to develop...
    $ git checkout develop
-   $ git merge --no-ff release-1.2  
+   $ git merge --no-ff release-1.2 
+   $ git push
+   $ git branch -d release-1.2
 ```
 
 Dependencies always have a tag for their own release (Easel 0.2.4), and may have additional tags for packages that depend on them (HMMER 3.2.2 bundles Easel 0.2.4? Then there's a hmmer-3.2.2 tag pointing to that Easel commit object).
-
 ________________________________________________________________
 ## **Fixing bugs: "hotfix" branches**
 
