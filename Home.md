@@ -112,7 +112,8 @@ of what to do for a release, including testing.) Suppose Infernal is currently a
 then we go over to make a new release from HMMER3's `h3-develop` branch:
 
 ```bash
-   $ cd hmmer3
+   $ cd hmmer
+   $ git checkout h3-develop # only necessary if you're not already on h3-develop
    $ git checkout -b release-3.2.2 h3-develop
      # change version numbers to 3.2.2; also dates, copyrights
    $ git commit -a -m "Version number bumped to 3.2.2"
@@ -123,6 +124,7 @@ then go over and make a new release from Infernal's `develop` branch:
 
 ```bash 
    $ cd infernal
+   $ git checkout develop # only necessary if you're not already on develop
    $ git checkout -b release-1.2 develop
      # change version numbers to 1.2; also dates, copyrights
    $ git commit -a -m "Version number bumped to 1.2"
