@@ -154,6 +154,7 @@ When you're finished with the 00CHECKLIST, we then merge the release branches as
    $ git merge --no-ff release-3.2.2
    $ git push
    $ git branch -d release-3.2.2
+   $ git push origin --delete release-3.2.2
 ```
 
 and finally, we do the same pattern on Infernal itself:
@@ -169,6 +170,7 @@ and finally, we do the same pattern on Infernal itself:
    $ git merge --no-ff release-1.2 
    $ git push
    $ git branch -d release-1.2
+   $ git push origin --delete release-1.2
 ```
 
 Dependencies always have a tag for their own release (Easel 0.2.4), and may have additional tags for packages that depend on them (HMMER 3.2.2 bundles Easel 0.2.4? Then there's a hmmer-3.2.2 tag pointing to that Easel commit object).
