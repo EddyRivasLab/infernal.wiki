@@ -1,254 +1,258 @@
-# **initial checkout**
+Introduction {#section:introduction}
+============
 
-Infernal depends on HMMER and Easel, also at github. To clone an Infernal repository for the first time, and get it set up:
+Infernal is used to search sequence databases for homologs of structural
+RNA sequences, and to make sequence- and structure-based RNA sequence
+alignments. Infernal builds a *profile* from a structurally annotated
+multiple sequence alignment of an RNA family with a position-specific
+scoring system for substitutions, insertions, and deletions. Positions
+in the profile that are basepaired in the h consensus secondary
+structure of the alignment are modeled as dependent on one another,
+allowing Infernal’s scoring system to consider the secondary structure,
+in addition to the primary sequence, of the family being modeled.
+Infernal profiles are probabilistic models called “covariance models”, a
+specialized type of stochastic context-free grammar (SCFG) [@Lari90].
 
-```bash
-   $ git clone https://github.com/EddyRivasLab/infernal
-   $ cd infernal
-   $ git clone https://github.com/EddyRivasLab/hmmer
-   $ git clone https://github.com/EddyRivasLab/easel
-   $ (cd hmmer; git checkout h3-master)                  # HMMER's master branch is unstable, for H4 development.
-   $ ln -s easel/aclocal.m4 aclocal.m4
-   $ autoconf
-```
+Compared to other alignment and database search tools based only on
+sequence comparison, Infernal aims to be significantly more accurate and
+more able to detect remote homologs because it models sequence and
+structure. But modeling structure comes at a high computational cost,
+and the slow speed of CM homology searches has been a serious limitation
+of previous versions. With version 1.1, typical homology searches are
+now about 100x faster, thanks to the incorporation of accelerated HMM
+methods from the HMMER3 software package (<http://hmmer.org>), making
+Infernal a much more practical tool for RNA sequence analysis.
 
-and to build:
+How to avoid reading this manual
+--------------------------------
 
-```bash
-   $ ./configure
-   $ make
-   $ make check      # optional: run tests
-```
+If you’re like most people, you don’t enjoy reading documentation.
+You’re probably thinking: pages of documentation, you must be joking! I
+just want to know that the software compiles, runs, and gives apparently
+useful results, before I read some exhausting pages of someone’s
+documentation. For cynics that have seen one too many software packages
+that don’t work:
 
-You're set up on the stable master branches for all three packages. To do any development, you need to work on the `develop` branch(es) (`h3-develop`, for HMMER), generally by creating and merging feature branches. For information about our git workflow, read on.
-   
+-   Follow the quick installation instructions on page . An automated
+    test suite is included, so you will know immediately if something
+    went wrong.[^1]
 
+-   Go to the tutorial section on page , which walks you through some
+    examples of using Infernal on real data.
 
-# **git workflow**
+Everything else, you can come back and read later.
 
-Infernal has switched to using a popular git workflow that's often just called
-"git flow". Go read the [2010 blog post by Vincent
-Driessen](http://nvie.com/posts/a-successful-git-branching-model/)
-that describes it. We will use it with two differences:
+What covariance models are
+--------------------------
 
-* How we manage having Infernal depending on HMMER and HMMER depending on Easel.
+Covariance models (CMs) are statistical models of structurally annotated
+RNA multiple sequence alignments, or even of single sequences and
+structures. CMs are a specific formulation of profile stochastic
+context-free grammars (profile SCFG), which were introduced
+independently by Yasu Sakakibara in David Haussler’s group
+[@Sakakibara94c] and by Sean Eddy and Richard Durbin [@Eddy94]. CMs are
+closely related to profile hidden Markov models (profile HMMs) commonly
+used for protein sequence analysis, but are more complex. CMs and
+profile HMMs both capture position-specific information about how
+conserved each column of the alignment is, and which residues are
+likely. However, in a profile HMM each position of the profile is
+treated independently, while in a CM basepaired positions are dependent
+on one another. The dependency between paired positions in a CM enables
+the profile to model *covariation* at these positions, which often
+occurs between basepaired columns of structural RNA alignments. For many
+of these basepairs, it is not the specific nucleotides that make up the
+pair that is conserved by evolution, but rather that the pair maintain
+Watson-Crick basepairing. The added signal from covariation can be
+significant when using CMs for homology searches in large databases.
+Section [section:cmbuild] of this guide explains how a CM is constructed
+from a structurally annotated alignment using a toy example.
 
-* We don't mind having feature branches on `origin`.
+CMs do have important limitations though. For example, a CM can only
+model what is called a “well-nested” set of basepairs. Formally, in a
+well-nested set of basepairs there are no two basepairs between
+positions $i:j$ and $k:l$ such that $i<k<j<l$. CMs cannot model
+pseudoknots in RNA secondary structures. Additionally, a CM only models
+a single consensus structure for the family it models.
 
-In what follows, first we'll give concise-ish examples of the flow for normal
-development, making a release, and making a "hotfix". A summary of the
-principles and rationale follows the examples. 
+Applications of covariance models
+---------------------------------
 
-## **Normal development**
+Infernal can be useful if you’re intereseted in a particular RNA family.
+Imagine that you’ve carefully collected and aligned a set of homologs
+and have a predicted (or known) secondary structure for the family.
+Homology searches with BLAST using single sequences from your set of
+homologs may not reveal any additional homologs in sequence databases.
+You can build a CM from your alignment and redo your search using
+Infernal (this time only a single search) and you may find new homologs
+thanks to the added power of the profile-based sequence and structure
+scoring system of CMs. The Rfam database [@Gardner11] essentially does
+just this, but on a much larger scale. The Rfam curators maintain about
+2000 RNA families, each represented by a multiple sequence alignment
+(called a *seed* alignment) and a CM built from that alignment. Each
+Rfam release involves a search through a large EMBL-based nucleotide
+sequence database with each of the CMs which identifies putative
+structural RNAs in the database. The annotations of these RNAs, as well
+as the CMs and seed alignments are freely available.
 
-Generally, for any changes you make to our code, you will make on a
-*feature* branch, off of `develop`. So first you create your branch:
+Automated genome annotation of structural RNAs can be performed with
+Infernal and a collection of CMs from Rfam, by searching through the
+genome of interest with each CM and collecting information on
+high-scoring hits. Previous versions of Infernal were too slow to be
+incorporated into many genome annotation pipelines, but we’re hoping the
+improved speed of version 1.1 changes this.
 
-```bash
-   $ git checkout -b myfeature develop            
-```
+Another application is the automated construction and maintenance of
+large sequence- and structure-based multiple alignment databases. For
+example, the Ribosomal Database Project uses CMs of 16S small subunit
+ribosomal RNA (16S SSU rRNA) to maintain alignments of millions of 16S
+sequences [@Cole09]. The CMs (one archaeal 16S and one bacterial 16S
+model) were built from training alignments of only a few hundred
+representative sequences. The manageable size of the training alignments
+means that they can be manually curated prior to building the model.
+Rfam is another example of this application too because Rfam creates and
+makes available multiple alignments (called *full* alignments) of all of
+the hits from the database its curators believe to be real RNA homologs.
 
-Now you work, for however long it takes. You can make commits on your
-`myfeature` branch locally, and/or you can push your branch up to the
-origin and commit there too, as you see fit.
+Infernal can also be used to determine what types of RNAs exist in a
+particular sequence dataset. Suppose you’re performing a metagenomics
+analysis and have collected sequences from an exotic environmental
+sample. You can download all the CMs from Rfam and use Infernal to
+search through all your sequences for high-scoring hits to the models.
+The types of structural RNAs identified in your sample can be
+informative as to what types of organisms are in your sample, and what
+types of biological processes they’re carrying out. Version 1.1 includes
+a new program called which is designed for just this type of analysis.
 
-When you're done, and you've tested your new feature, you merge it to
-`develop` (using `--no-ff`, which makes sure a clean new commit object
-gets created), and delete your feature branch:
+Infernal and HMMER, CMs and profile HMMs
+----------------------------------------
 
-```bash
-   $ git checkout develop                     
-   $ git merge --no-ff myfeature
-   $ git branch -d myfeature
-   $ git push origin --delete myfeature
-   $ git push origin develop                  
-```
+Infernal is closely related to HMMER. In fact, HMMER is used as a
+library within the Infernal codebase. This allows Infernal to use the
+highly optimized profile HMM dynamic programming implementations in
+HMMER to greatly accelerate its homology searches. Also, the design and
+organization of the Infernal programs (e.g. , , ) follows that in HMMER
+(, , ). And there are many functions in Infernal that are based on
+analogous ones in HMMER. The formatting of output is often very similar
+between these two software packages, and the user guide’s are even
+organized and written in a similar (and, in some places, identical) way.
 
-### Small features: single commits can be made to `develop`
+This is, of course, on purpose. Since both packages are developed in the
+same lab, consistency simplifies the development and maintenance of the
+code, but we also do it to make the software (hopefully) easier to use
+(someone familiar with using HMMER should be able to pick up and use
+Infernal very easily, and vice versa). However, Infernal development
+tends to lag behind HMMER development as new ideas and algorithms are
+applied to the protein or DNA world with profile HMMs, and then later
+extended to CMs for use on RNAs. This consistency is possible because
+profile HMMs and covariance models are related models with related
+applications. Profile HMMs are profiles of the conserved sequence of a
+protein or DNA family and CMs are profiles of the conserved sequence
+*and* well-nested secondary structure of a structural RNA family.
+Applications of profile HMMs include annotating protein sequences in
+proteomes or protein sequence database and creating multiple alignments
+of protein domain families. And similarly applications of CMs include
+annotating structural RNAs in genomes or nucleotide sequence databases
+and creating sequence- and structure-based multiple alignments of RNA.
+The crucial difference is that CMs are able to model dependencies
+between a set of well-nested (non-pseudoknotted) basepaired positions in
+a structural RNA family. The statistical signal inherent in these
+dependencies is often significant enough to make modeling the family
+with a CM a noticeably more powerful approach than modeling the family
+with a profile HMM.
 
-Alternatively, if you're sure your change is going to be a single
-commit, you can work directly on the `develop` branch.
+What’s new in Infernal 1.1
+--------------------------
 
-```bash
-   $ git checkout develop                  
-     # make your changes
-   $ git commit
-   $ git push origin develop               
-```
+The most important difference between version 1.1 and the previous
+version (1.0.2) is the improved search speed that results from a new
+filter pipeline. The pipeline is explained more in
+section [section:pipeline]. Another important change is the introduction
+of the program, for users who want to know what structural RNAs are
+present in a collection of sequences, such as a metagenomics
+dataset[^2]. Another new feature of version 1.1 is better handling of
+truncated RNAs, for which part of one or both ends of the RNA is missing
+due to a premature end of the sequence [@KolbeEddy09]. These types of
+fragmentary sequences are common in whole genome shotgun sequencing
+datasets. While previous versions of Infernal were prone to misalignment
+of these sequences, version 1.1 includes implementations of CM search
+and alignment algorithms specialized for truncated sequences
+[@KolbeEddy09] in , and .
 
-### Big features: keeping up to date with `develop`
+Model parameterization has changed in several minor ways. Mixture
+Dirichlet priors for emissions and single component Dirichlet priors for
+transitions have been reestimated using larger and more diverse datasets
+than the ones the previous priors were derived from (discussed in
+[@NawrockiEddy07]). Also, the definition of match and insert columns,
+previously determined by a simple majority rule using absolute counts
+(columns in which $\geq 50\%$ of columns include residues were match,
+all others were insert), now use *weighted* counts (and same $>=50\%$
+rule) after a sequence weighting algorithm is applied. And inserts
+before the first and after the final match position of alignments are
+now ignored by the CM construction procedure and thus no longer
+contribute to parameterizing the transition probabilities of the model
+(specifically, the and states). These changes mean that for a given
+input alignment a model built with version 1.1 may have different
+numbers of states and nodes, and will have (usually) slightly different
+parameters, than a model built from the same alignment with version
+1.0.2. Finally, the important command line options and have been renamed
+to and [^3].
 
-If your work on a feature is taking a long time (days, weeks...), and
-if the `develop` trunk is accumulating changes you want, you might
-want to periodically merge them in:
+The formatting of output has also changed. It mirrors the output format
+of the program from HMMER3, for examples see the tutorial section of
+this guide. Another change is that the most compute-intensive programs
+in Infernal 1.1 (, , and ) support multicore parallelization using
+threads.
 
-```bash 
-   $ git checkout myfeature
-   $ git merge --no-ff develop           
-```
+How to learn more about CMs and profile HMMs
+--------------------------------------------
 
-________________________________________________________________
-## **Making a release**
+Section [section:cmbuild] of this guide may be a good place to start.
+That section walks through an example of how a CM is constructed from a
+structurally annotated multiple sequence alignment. The tutorial section
+is also recommended for all users.
 
-To make a release, you're going to make a *release branch* of the
-code, and of any other repos it depends on. For example, for an
-Infernal release, you're going to make release branches in HMMER and
-Easel too. You assign appropriate version numbers to each, test and
-stabilize. When everything is ready, you merge to `master` and tag
-that commit with the version number; then you also merge back to
-`develop`, and delete the release branch.
+As for other available publications: two papers published in 1994
+introduced profile SCFGs in computational biology
+[@Sakakibara94c; @Eddy94], and our lab has published several papers
+[@Eddy02b; @KleinEddy03; @NawrockiEddy07; @Nawrocki09; @KolbeEddy09; @KolbeEddy11],
+book chapters [@Eddy06b; @NawrockiEddy09], and a few doctoral theses
+[@Klein03; @Nawrocki09b; @Kolbe10] related to CMs[^4]. The book
+*Biological Sequence Analysis: Probabilistic Models of Proteins and
+Nucleic Acids* [@Durbin98] has several chapters devoted to HMMs and CMs.
+Profile HMM filtering for CMs was introduced by Weinberg and Ruzzo
+[@WeinbergRuzzo04; @WeinbergRuzzo04b; @WeinbergRuzzo06]. There are two
+papers from our lab on HMMER3 profile HMMs that are directly related to
+Infernal’s accelerated filter pipeline [@Eddy08; @Eddy11].
 
-For example, here's the git flow for an Infernal release, depending on
-HMMER and Easel. (This is just an outline to show the logic, see the
-release 00CHECKLIST in release-notes/00CHECKLIST for the complete list
-of what to do for a release, including testing.) Suppose Infernal is currently at 1.1.2, HMMER is currently at 3.2.1, and Easel is currently at
-0.2.3. Suppose we decide this release will be Infernal 1.2, and it depends on some new features in HMMER so we need to make a new HMMER 3.2.2 release, but we can use the last stable Easel release as it is. Then first we go over to Easel and just make a tag: 
+Since CMs are closely related to, but more complex than, profile HMMs,
+readers seeking to understand CMs who are unfamiliar with profile HMMs
+may want to start there. Reviews of the profile HMM literature have been
+written by our lab [@Eddy96; @Eddy98] and by Anders Krogh [@Krogh98].
+And to learn more about HMMs from the perspective of the speech
+recognition community, an excellent tutorial introduction has been
+written by Rabiner [@Rabiner89]. For details on how profile HMMs and
+probabilistic models are used in computational biology, see the
+pioneering 1994 paper from Krogh et al. [@Krogh94] and again the
+*Biological Sequence Analysis* book [@Durbin98].
 
-```bash
-   $ cd easel
-   $ git checkout master
-   $ git tag -a infernal-1.2
-   $ git push origin infernal-1.2
-```
-then we go over to make a new release from HMMER3's `h3-develop` branch:
+Finally, Sean Eddy writes about HMMER, Infernal and other lab projects
+in his blog **Cryptogenomicon** <http://cryptogenomicon.org/>).
 
-```bash
-   $ cd hmmer
-   $ git checkout h3-develop # only necessary if you're not already on h3-develop
-   $ git checkout -b release-3.2.2 h3-develop
-     # change version numbers to 3.2.2; also dates, copyrights
-   $ git commit -a -m "Version number bumped to 3.2.2"
-     # do and commit any other work needed to test/stabilize H3 release
+<span>How do I cite Infernal?</span> The Infernal 1.1 paper (Infernal
+1.1: 100-fold faster RNA homology searches, EP Nawrocki and SR Eddy.
+Bioinformatics, 29:2933-2935, 2013.) is the most appropriate paper to
+cite. If you’re writing for an enlightened (url-friendly) journal, you
+may want to cite the webpage <http://eddylab.org/infernal/> because it
+is kept up-to-date.
 
-```
-then go over and make a new release from Infernal's `develop` branch:
+[^1]: Nothing should go wrong.
 
-```bash 
-   $ cd infernal
-   $ git checkout develop # only necessary if you're not already on develop
-   $ git checkout -b release-1.2 develop
-     # change version numbers to 1.2; also dates, copyrights
-   $ git commit -a -m "Version number bumped to 1.2"
-     # do and commit any other work needed to test/stabilize Infernal release.
-     # See release-notes/00CHECKLIST for instructions. 
-```
- 
-Now proceed with the rest of the release process for Infernal (see release-notes/00CHECKLIST).
-We do this before merging the HMMER release branch updates we just made (version number etc.)
-back to `h3-master` and `h3-develop`, in case
-there's some change we need to make in the HMMER release branch based
-on what we find during the testing described in the 00CHECKLIST. 
+[^2]: is similar to but is more convenient for some applications. One
+    difference between the two programs is that results from are
+    organized per-sequence instead of per-model.
 
-When you're finished with the 00CHECKLIST, we then merge the release branches as follows:
+[^3]: To reproduce the behavior obtained in previous versions with use .
 
-```bash 
-   $ cd hmmer
-   $ git checkout h3-master
-   $ git merge --no-ff release-3.2.2
-   $ git tag -a 3.2.2
-   $ git push origin 3.2.2
-   $ git tag -a infernal-1.2    # This records that Infernal 1.2 release depends on HMMER 3.2.2
-   $ git push origin infernal-1.2
-   $ git push
-     # Now merge release branch back to h3-develop...
-   $ git checkout h3-develop
-   $ git merge --no-ff release-3.2.2
-   $ git push
-   $ git branch -d release-3.2.2
-   $ git push origin --delete release-3.2.2
-```
-
-and finally, we do the same pattern on Infernal itself:
-
-```bash 
-   $ cd ..
-   $ git checkout master
-   $ git merge --no-ff release-1.2
-   $ git tag -a 1.2
-   $ git push origin 1.2
-      # Now merge release branch back to develop...
-   $ git checkout develop
-   $ git merge --no-ff release-1.2 
-   $ git push
-   $ git branch -d release-1.2
-   $ git push origin --delete release-1.2
-```
-
-Dependencies always have a tag for their own release (Easel 0.2.4), and may have additional tags for packages that depend on them (HMMER 3.2.2 bundles Easel 0.2.4? Then there's a hmmer-3.2.2 tag pointing to that Easel commit object).
-________________________________________________________________
-## **Fixing bugs: "hotfix" branches**
-
-If you need to fix a critical bug and make a new release immediately,
-you create a `hotfix` release with an updated version number, and the
-hotfix release is named accordingly: for example, if we screwed up
-Infernal 1.2, `hotfix-1.2.1` is the updated 1.2.1 release.
-
-A hotfix branch comes off `master`, but otherwise is much like a
-release branch.
-
-```bash 
-   $ cd infernal
-   $ git checkout -b hotfix-1.2.1 master                 
-     # bump version number to 1.2.1; also dates, copyrights
-   $ git commit -a -m "Version number bumped to 1.2.1"
-```
-
-Now you fix the bug(s), in one or more commits. When you're done, the
-finishing procedure is just like a release:
-
-```bash 
-    $ git checkout master              
-    $ git merge --no-ff hotfix-1.2.1
-    $ git tag -a 1.2.1
-    $ git checkout develop              
-    $ git merge --no-ff hotfix-1.2.1
-    $ git branch -d hotfix-1.2.1
-```
-
-
-________________________________________________________________
-________________________________________________________________
-## **Summary of main principles**
-
-There are two long-lived Infernal branches: `origin/master`, and `origin/develop`. All other branches
-have limited lifetimes.
-
-`master` is stable.  Every commit object on `master` is a tagged
-release, and vice versa.
-
-`develop` is for ongoing development destined to be in the next
-release. `develop` should be in a _close-to-release_ state. Another
-package (e.g. Infernal) may need to create a release of a downstream
-dependency (e.g. HMMER or Easel) at short notice. Therefore, commit objects on
-`develop` are either small features in a single commit, or a merge of
-a finished feature branch.
-
-We make a *feature branch* off `develop` for any nontrivial new work --
-anything that you aren't sure will be a single commit on `develop`. A
-feature branch:
- * comes from `develop`
- * is named anything informative (except `master`, `develop`, `hotfix-*` or `release-*`)
- * is merged back to `develop` (and deleted) when you're done
- * is deleted once merged
-
-We make a *release branch* off `develop` when we're making a release.
-A release branch:
- * comes from `develop`
- * is named `release-<version>`, such as `release-1.2`
- * first commit on the hotfix branch consists of bumping version/date/copyright
- * is merged to `master` when you're done, and that new commit gets
-   tagged as a release
- * is then merged back to `develop` too
- * is deleted once merged
-
-We make a *hotfix branch* off `master` for a critical immediate fix to
-the current release. A hotfix branch:
- * comes from `master`
- * is named `hotfix-<version>`, such as `hotfix-1.2.1`
- * first commit on the hotfix branch consists of bumping version/date/copyright
- * is merged back to `master` when you're done, and that new commit
-   object gets tagged as a release.
- * is then merged back to `develop` too
- * is deleted once merged
-
+[^4]: Eddy lab publications are available from
+    <http://eddylab.org/publications.html>
 
