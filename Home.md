@@ -7,8 +7,6 @@ Infernal depends on HMMER and Easel, also at github. To clone an Infernal reposi
    $ cd infernal
    $ git clone https://github.com/EddyRivasLab/hmmer
    $ git clone https://github.com/EddyRivasLab/easel
-   $ (cd hmmer; git checkout h3-master)                  # HMMER's master branch is unstable, for H4 development.
-   $ ln -s easel/aclocal.m4 aclocal.m4
    $ autoconf
 ```
 
