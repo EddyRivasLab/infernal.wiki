@@ -20,7 +20,7 @@ and to build:
    $ make check      # optional: run tests
 ```
 
-You're set up on the stable master branches for all three packages. To do any development, you need to work on the `develop` branch(es) for infernal. hmmer, and easel, generally by creating and merging feature branches. For information about our git workflow, read on.
+You're set up on the stable master branches for all three packages. To do any development, you need to work on the `develop` branch(es) for infernal, hmmer, and easel, generally by creating and merging feature branches. For information about our git workflow, read on.
    
 
 
