@@ -1,0 +1,2 @@
+Requested by James Allen at EBI via email to infernal@janelia.hhmi.org on Sept 10, 2015:
+- Add target accession (and possibly name) as tabular field(s) in cmsearch/cmscan --verbose output (previously this was Infernal github issue#1)
