@@ -101,8 +101,12 @@ that commit with the version number; then you also merge back to
 For example, here's the git flow for an Infernal release, depending on
 HMMER and Easel. (This is just an outline to show the logic, see the
 release 00CHECKLIST in release-notes/00CHECKLIST for the complete list
-of what to do for a release, including testing.) Suppose Infernal is currently at 1.1.2, HMMER is currently at 3.2.1, and Easel is currently at
-0.2.3. Suppose we decide this release will be Infernal 1.2, and it depends on some new features in HMMER so we need to make a new HMMER 3.2.2 release, but we can use the last stable Easel release as it is. Then first we go over to Easel and just make a tag: 
+of what to do for a release, including testing.) Suppose Infernal is
+currently at 1.1.2, HMMER is currently at 3.2.1, and Easel is
+currently at 0.2.3. Suppose we decide this release will be Infernal
+1.2, and it depends on some new features in HMMER so we need to make a
+new HMMER 3.2.2 release, but we can use the last stable Easel release
+as it is. Then first we go over to Easel and just make a tag:
 
 ```bash
    $ cd easel
@@ -117,6 +121,8 @@ then we go over to make a new release from HMMER3's `develop` branch:
    $ git checkout develop # only necessary if you're not already on develop
    $ git checkout -b release-3.2.2 develop
      # change version numbers to 3.2.2; also dates, copyrights
+     #  configure.ac (*_DATE, *_COPYRIGHT, *_VERSION)
+     #  LICENSE (Copyright dates)
    $ git commit -a -m "Version number bumped to 3.2.2"
      # do and commit any other work needed to test/stabilize H3 release
 
@@ -127,17 +133,20 @@ then go over and make a new release from Infernal's `develop` branch:
    $ cd infernal
    $ git checkout develop # only necessary if you're not already on develop
    $ git checkout -b release-1.2 develop
-     # change version numbers to 1.2; also dates, copyrights
+     # change version numbers to 1.2; also dates, copyrights:
+     #  configure.ac (*_DATE, *_COPYRIGHT, *_VERSION)
+     #  LICENSE (Copyright dates)
    $ git commit -a -m "Version number bumped to 1.2"
      # do and commit any other work needed to test/stabilize Infernal release.
      # See release-notes/00CHECKLIST for instructions. 
 ```
  
-Now proceed with the rest of the release process for Infernal (see release-notes/00CHECKLIST).
-We do this before merging the HMMER release branch updates we just made (version number etc.)
-back to `master` and `develop`, in case
-there's some change we need to make in the HMMER release branch based
-on what we find during the testing described in the 00CHECKLIST. 
+Now proceed with the rest of the release process for Infernal (see
+release-notes/00CHECKLIST).  We do this before merging the HMMER
+release branch updates we just made (version number etc.)  back to
+`master` and `develop`, in case there's some change we need to make in
+the HMMER release branch based on what we find during the testing
+described in the 00CHECKLIST.
 
 When you're finished with the 00CHECKLIST, we then merge the release branches as follows:
 
