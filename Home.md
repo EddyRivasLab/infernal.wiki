@@ -173,8 +173,8 @@ and finally, we do the same pattern on Infernal itself:
    $ cd ..
    $ git checkout master
    $ git merge --no-ff -m "Merges release-1.2 branch into master" release-1.2 
-   $ git tag -a 1.2
-   $ git push origin 1.2
+   $ git tag -a infernal-1.2
+   $ git push origin infernal-1.2
       # Now merge release branch back to develop...
    $ git checkout develop
    $ git merge --no-ff -m "Merges release-1.2 branch into develop" release-1.2 
@@ -208,10 +208,12 @@ finishing procedure is just like a release:
 ```bash 
     $ git checkout master              
     $ git merge --no-ff -m "Merges hotfix-1.2.1 branch into master" hotfix-1.2.1
-    $ git tag -a 1.2.1
+    $ git tag -a infernal-1.2.1
     $ git checkout develop              
     $ git merge --no-ff -m "Merges hotfix-1.2.1 branch into develop" hotfix-1.2.1
+    $ git push
     $ git branch -d hotfix-1.2.1
+    $ git push origin --delete release-1.2
 ```
 
 
