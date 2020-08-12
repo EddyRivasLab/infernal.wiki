@@ -6,9 +6,9 @@ Infernal depends on HMMER and Easel, also at github. To clone an Infernal reposi
    $ git clone https://github.com/EddyRivasLab/infernal
    $ cd infernal
    $ git clone https://github.com/EddyRivasLab/hmmer
-   $ (cd hmmer; git checkout tags/infernal-1.1.2)
+   $ (cd hmmer; git checkout tags/infernal-1.1.3)
    $ git clone https://github.com/EddyRivasLab/easel
-   $ (cd easel; git checkout tags/infernal-1.1.2)
+   $ (cd easel; git checkout tags/infernal-1.1.3)
    $ autoconf
 ```
 
