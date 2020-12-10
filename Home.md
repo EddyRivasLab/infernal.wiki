@@ -100,10 +100,10 @@ that commit with the version number; then you also merge back to
 
 For example, here's the git flow for an Infernal release, depending on
 HMMER and Easel. (This is just an outline to show the logic, see the
-release 00CHECKLIST in release-notes/00CHECKLIST for the complete list
+00README in the most recent release notebook for the complete list
 of what to do for a release, including testing.) Suppose Infernal is
 currently at 1.1.2, HMMER is currently at 3.2.1, and Easel is
-currently at 0.2.3. Suppose we decide this release will be Infernal
+currently at 0.48. Suppose we decide this release will be Infernal
 1.2, and it depends on some new features in HMMER so we need to make a
 new HMMER 3.2.2 release, but we can use the last stable Easel release
 as it is. Then first we go over to Easel and just make a tag:
@@ -111,7 +111,7 @@ as it is. Then first we go over to Easel and just make a tag:
 ```bash
    $ cd easel
    $ git checkout master
-   $ git tag -a infernal-1.2
+   $ git tag -a -m "Tags easel-0.48 for infernal-1.2 release" infernal-1.2
    $ git push origin infernal-1.2
 ```
 then we go over to make a new release from HMMER3's `develop` branch:
@@ -138,25 +138,25 @@ then go over and make a new release from Infernal's `develop` branch:
      #  LICENSE (Copyright dates)
    $ git commit -a -m "Version number bumped to 1.2"
      # do and commit any other work needed to test/stabilize Infernal release.
-     # See release-notes/00CHECKLIST for instructions. 
+     # See most recent release notebook 00README for instructions. 
 ```
  
 Now proceed with the rest of the release process for Infernal (see
-release-notes/00CHECKLIST).  We do this before merging the HMMER
+00README in most recent release e-notebook).  We do this before merging the HMMER
 release branch updates we just made (version number etc.)  back to
 `master` and `develop`, in case there's some change we need to make in
 the HMMER release branch based on what we find during the testing
-described in the 00CHECKLIST.
+described in the release 00README.
 
-When you're finished with the 00CHECKLIST, we then merge the release branches as follows:
+When you're finished with the 00README steps, we then merge the release branches as follows:
 
 ```bash 
    $ cd hmmer
    $ git checkout master
    $ git merge --no-ff -m "Merges release-3.2.2 branch into master" release-3.2.2
-   $ git tag -a 3.2.2
-   $ git push origin 3.2.2
-   $ git tag -a infernal-1.2    # This records that Infernal 1.2 release depends on HMMER 3.2.2
+   $ git tag -a -m "Tags 3.2.2 release" hmmer-3.2.2
+   $ git push origin hmmer-3.2.2
+   $ git tag -a -m "Tags hmmer 3.2.2 for infernal-1.2 release" infernal-1.2    # This records that Infernal 1.2 release depends on HMMER 3.2.2
    $ git push origin infernal-1.2
    $ git push
      # Now merge release branch back to develop...
@@ -173,7 +173,7 @@ and finally, we do the same pattern on Infernal itself:
    $ cd ..
    $ git checkout master
    $ git merge --no-ff -m "Merges release-1.2 branch into master" release-1.2 
-   $ git tag -a infernal-1.2
+   $ git tag -a -m "Tags infernal 1.2 release" infernal-1.2
    $ git push origin infernal-1.2
       # Now merge release branch back to develop...
    $ git checkout develop
