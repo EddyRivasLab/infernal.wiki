@@ -1,14 +1,13 @@
 The Infernal programs `cmalign`, `cmcalibrate`, `cmsearch` and
 `cmscan` support multicore parallelization using POSIX threads.  You
 can control how many threads are used with the `--cpu <n>`
-command-line option.  By default, `<n>` is set to 4.  There is also a
-master thread, so the actual number of threads that Infernal spawns is
-`<n>+1`.
+command-line option.  As of version 1.1.4, the default number of
+threads used is the number of CPUs on the host.  
 
 The tables below summarize multi-threading performance on experiments
 run on NCBI hosts for the four multi-threaded infernal programs. This
 information is provided to give you an idea for how well these
-programs scale to up to 16 threads. Your mileage may vary. 
+programs scale on up to 16 threads. Your mileage may vary. 
 
 Infernal v1.1.4 executables were used for the tests.
 
@@ -16,13 +15,13 @@ The `cmalign`, `cmcalibrate` and `cmsearch` tests below use three
 models from Rfam 14.7: RF00504 (Glycine), RF00174 (Cobalamin) and
 RF01959 (SSU_rRNA_archaea).
 
-'efficiency' is a measure of scaling performance defined as the
-speedup versus `--cpu 1` divided by `<n>` when run with `<n>` threads;
-1.0 is optimal scaling. 
+The final column in each table shows 'efficiency', which is a measure
+of scaling performance defined as the speedup versus `--cpu 1` divided
+by `<n>` when run with `<n>` threads; 1.0 is optimal scaling.
 
-All timings performed on 2.93 GHz Intel Xeon processors.
+All timings were performed on 2.93 GHz Intel Xeon processors.
 
-###  How `cmalign` scales running on multiple threads
+###  How `cmalign` scales on multiple threads
 
 The set of Rfam 14.7 seed sequences were aligned to RF00174 (432
 sequences) and RF01959 (554 sequences), and the set of Rfam 14.7 full
@@ -50,7 +49,7 @@ cmalign --cpu 8 -o RF00504.cpu8.stk RF00504.cm RF000504.fa > RF00504.cpu8.cmalig
 | RF01959 | SSU_rRNA_archaea     |  1477 |  4 |     1918.1 |  3.9 | 0.964 |
 | RF01959 | SSU_rRNA_archaea     |  1477 |  8 |     1174.5 |  6.3 | 0.787 |
 
-###  How `cmcalibrate` scales running on multiple threads
+###  How `cmcalibrate` scales on multiple threads
 
 Example command:
 ```
@@ -77,10 +76,10 @@ cmcalibrate --cpu 8 RF00504.cm > RF00504.cmcalibrate
 | RF01959 | SSU_rRNA_archaea     |  1477 |  8 |    16642.5 |  7.3 | 0.913 |
 | RF01959 | SSU_rRNA_archaea     |  1477 | 16 |    11814.6 | 10.3 | 0.643 |
 
-###  How `cmscan` scales running on multiple threads
+###  How `cmscan` scales on multiple threads
 
 The `cmscan` tests below use all 4070 Rfam 14.6 models as the target
-database and use against 1000 query archaeal sequences ranging from
+database with 1000 query archaeal sequences ranging from
 length 27 nt to 3,466,370 nt with an average size 26,296 nt (total
 number of nucleotides: 26,296,123).
 
@@ -89,7 +88,7 @@ Example command:
 cmscan --verbose --cpu 8 Rfam.cm arc.n1000.fa > Rfam.arc.n1000.cpu8.cmscan
 ```
 
-###  How `cmsearch` scales running on multiple threads
+###  How `cmsearch` scales on multiple threads
 
 Example command:
 ```
