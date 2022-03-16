@@ -12,7 +12,7 @@ programs scale to up to 16 threads. Your mileage may vary.
 
 ###  `cmalign` multi-threading performance
 
-| Rfam accession | Rfam name | consensus length | `--cpu <n>` |   seconds | speedup vs `--cpu 1` || efficiency |
+| Rfam accession | Rfam name | consensus length | `--cpu <n>` |   seconds | speedup vs `--cpu 1` | efficiency |
 |---|---|---|---|---|---|---|
 | RF00174 | Cobalamin            |   190 |  1 |      332.2 |  1.0 | 1.000 |
 | RF00174 | Cobalamin            |   190 |  2 |      166.6 |  2.0 | 0.997 |
