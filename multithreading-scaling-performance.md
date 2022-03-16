@@ -10,7 +10,28 @@ run on NCBI hosts for the four multi-threaded infernal programs. This
 information is provided to give you an idea for how well these
 programs scale to up to 16 threads. Your mileage may vary. 
 
-###  `cmalign` multi-threading performance
+Infernal v1.1.4 executables were used for the tests.
+
+The `cmalign`, `cmcalibrate` and `cmsearch` tests below use three
+models from Rfam 14.7: RF00504 (Glycine), RF00174 (Cobalamin) and
+RF01959 (SSU_rRNA_archaea).
+
+'efficiency' is a measure of scaling performance defined as the
+speedup versus `--cpu 1` divided by `<n>` when run with `<n>` threads;
+1.0 is optimal scaling. 
+
+All timings performed on 2.93 GHz Intel Xeon processors.
+
+###  How `cmalign` scales running on multiple threads
+
+The set of Rfam 14.7 seed sequences were aligned to RF00174 (432
+sequences) and RF01959 (554 sequences), and the set of Rfam 14.7 full
+sequences were aligned to RF00504 (4600 sequences).
+
+Example command:
+```
+cmalign --cpu 8 -o RF00504.cpu8.stk RF00504.cm RF000504.fa > RF00504.cpu8.cmalign
+```
 
 | Rfam accession | Rfam name | consensus length | `--cpu <n>` |   seconds | speedup vs `--cpu 1` | efficiency |
 |---|---|---|---|---|---|---|
@@ -29,4 +50,85 @@ programs scale to up to 16 threads. Your mileage may vary.
 | RF01959 | SSU_rRNA_archaea     |  1477 |  4 |     1918.1 |  3.9 | 0.964 |
 | RF01959 | SSU_rRNA_archaea     |  1477 |  8 |     1174.5 |  6.3 | 0.787 |
 
+###  How `cmcalibrate` scales running on multiple threads
 
+Example command:
+```
+cmcalibrate --cpu 8 RF00504.cm > RF00504.cmcalibrate
+```
+
+| Rfam accession | Rfam name | model length | `--cpu <n>` | seconds | speedup vs `--cpu 1` | efficiency |
+| -------------- | --------- | ---------------- | ----------- | ------- | -------------------- | ---------- |
+| RF00504 | Glycine              |    94 |  1 |     7258.5 |  1.0 | 1.000 |
+| RF00504 | Glycine              |    94 |  2 |     3443.0 |  2.1 | 1.054 |
+| RF00504 | Glycine              |    94 |  4 |     1752.1 |  4.1 | 1.036 |
+| RF00504 | Glycine              |    94 |  8 |     1042.4 |  7.0 | 0.870 |
+| RF00504 | Glycine              |    94 | 16 |      643.9 | 11.3 | 0.705 |
+|         |                      |       |    |            |      |       |
+| RF00174 | Cobalamin            |   190 |  1 |    25733.9 |  1.0 | 1.000 |
+| RF00174 | Cobalamin            |   190 |  2 |    13139.4 |  2.0 | 0.979 |
+| RF00174 | Cobalamin            |   190 |  4 |     6617.1 |  3.9 | 0.972 |
+| RF00174 | Cobalamin            |   190 |  8 |     3571.3 |  7.2 | 0.901 |
+| RF00174 | Cobalamin            |   190 | 16 |     2594.1 |  9.9 | 0.620 |
+|         |                      |       |    |            |      |       |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  1 |   121525.8 |  1.0 | 1.000 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  2 |    61922.0 |  2.0 | 0.981 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  4 |    32115.3 |  3.8 | 0.946 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  8 |    16642.5 |  7.3 | 0.913 |
+| RF01959 | SSU_rRNA_archaea     |  1477 | 16 |    11814.6 | 10.3 | 0.643 |
+
+###  How `cmscan` scales running on multiple threads
+
+The `cmscan` tests below use all 4070 Rfam 14.6 models as the target
+database and use against 1000 query archaeal sequences ranging from
+length 27 nt to 3,466,370 nt with an average size 26,296 nt (total
+number of nucleotides: 26,296,123).
+
+Example command:
+```
+cmscan --verbose --cpu 8 Rfam.cm arc.n1000.fa > Rfam.arc.n1000.cpu8.cmscan
+```
+
+###  How `cmsearch` scales running on multiple threads
+
+Example command:
+```
+cmsearch --cpu 8 RF00504 arc.fa > RF00504.arc.cpu8.cmsearch
+```
+
+| Rfam accession | Rfam name | model length | `--cpu <n>` | seconds | speedup vs `--cpu 1` | efficiency |
+| -------------- | --------- | ---------------- | ----------- | ------- | -------------------- | ---------- |
+| RF00504 | Glycine              |    94 |  1 |     1564.0 |  1.0 | 1.000 |
+| RF00504 | Glycine              |    94 |  2 |      793.4 |  2.0 | 0.986 |
+| RF00504 | Glycine              |    94 |  4 |      392.0 |  4.0 | 0.998 |
+| RF00504 | Glycine              |    94 |  8 |      225.2 |  6.9 | 0.868 |
+| RF00504 | Glycine              |    94 | 16 |      122.0 | 12.8 | 0.801 |
+|         |                      |       |    |            |      |       |
+| RF00174 | Cobalamin            |   190 |  1 |     4306.7 |  1.0 | 1.000 |
+| RF00174 | Cobalamin            |   190 |  2 |     2216.5 |  1.9 | 0.971 |
+| RF00174 | Cobalamin            |   190 |  4 |     1122.8 |  3.8 | 0.959 |
+| RF00174 | Cobalamin            |   190 |  8 |      728.9 |  5.9 | 0.739 |
+| RF00174 | Cobalamin            |   190 | 16 |      534.8 |  8.1 | 0.503 |
+|         |                      |       |    |            |      |       |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  1 |    38270.6 |  1.0 | 1.000 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  2 |    19401.4 |  2.0 | 0.986 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  4 |    10248.6 |  3.7 | 0.934 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  8 |     6178.4 |  6.2 | 0.774 |
+| RF01959 | SSU_rRNA_archaea     |  1477 | 16 |     2688.8 | 14.2 | 0.890 |
+
+The `cmsearch` tests below use each of the three Rfam models as
+queries against target database of 20,512 archaeal sequences ranging from
+length 16 nt to 5,180,745 nt with an average size 33,026 nt (total
+number of nucleotides: 677,428,174).
+
+### Available files used in above tests:
+
+Rfam 14.7 CM file: http://ftp.ebi.ac.uk/pub/databases/Rfam/14.7/Rfam.cm.gz
+
+Rfam 14.7 seed alignments: http://ftp.ebi.ac.uk/pub/databases/Rfam/14.7/Rfam.seed.gz
+
+RF00504 'full' sequence file: http://ftp.ebi.ac.uk/pub/databases/Rfam/14.7/fasta_files/RF00504.fa.gz
+
+---
+
+xref: notebook/22_0310_inf_df_num_threads
