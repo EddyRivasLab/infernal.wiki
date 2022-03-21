@@ -21,7 +21,7 @@ by `<n>` when run with `<n>` threads; 1.0 is optimal scaling.
 
 All timings were performed on 2.93 GHz Intel Xeon processors.
 
-###  How `cmalign` scales on multiple threads
+###  How `cmalign` scales on multiple processors
 
 The set of Rfam 14.7 seed sequences were aligned to RF00174 (432
 sequences) and RF01959 (554 sequences), and the set of Rfam 14.7 full
@@ -51,9 +51,8 @@ cmalign --cpu 8 -o RF00504.cpu8.stk RF00504.cm RF000504.fa > RF00504.cpu8.cmalig
 | RF01959 | SSU_rRNA_archaea     |  1477 |  4 |      191.8 |  3.9 | 0.964 |
 | RF01959 | SSU_rRNA_archaea     |  1477 |  8 |      117.4 |  6.3 | 0.787 |
 | RF01959 | SSU_rRNA_archaea     |  1477 | 16 |      104.6 |  7.1 | 0.442 |
-|         |                      |       |    |            |      |       |
 
-###  How `cmcalibrate` scales on multiple threads
+###  How `cmcalibrate` scales on multiple processors
 
 Example command:
 ```
@@ -80,7 +79,7 @@ cmcalibrate --cpu 8 RF00504.cm > RF00504.cmcalibrate
 | RF01959 | SSU_rRNA_archaea     |  1477 |  8 |    16642.5 |  7.3 | 0.913 |
 | RF01959 | SSU_rRNA_archaea     |  1477 | 16 |    11814.6 | 10.3 | 0.643 |
 
-###  How `cmscan` scales on multiple threads
+###  How `cmscan` scales on multiple processors
 
 The `cmscan` tests below use all 4070 Rfam 14.6 models as the target
 database with 1000 query archaeal sequences ranging from
@@ -99,9 +98,8 @@ cmscan --verbose --cpu 8 Rfam.cm arc.n1000.fa > Rfam.arc.n1000.cpu8.cmscan
 |  4 |    21286.6 |  3.3 | 0.826 |
 |  8 |    14590.8 |  4.8 | 0.603 |
 | 16 |    10113.7 |  7.0 | 0.435 |
-|    |            |      |       |
 
-###  How `cmsearch` scales on multiple threads
+###  How `cmsearch` scales on multiple processors
 
 Example command:
 ```
@@ -127,7 +125,6 @@ cmsearch --cpu 8 RF00504 arc.fa > RF00504.arc.cpu8.cmsearch
 | RF01959 | SSU_rRNA_archaea     |  1477 |  4 |     1024.9 |  3.7 | 0.934 |
 | RF01959 | SSU_rRNA_archaea     |  1477 |  8 |      617.8 |  6.2 | 0.774 |
 | RF01959 | SSU_rRNA_archaea     |  1477 | 16 |      522.3 |  7.3 | 0.458 |
-|         |                      |       |    |            |      |       |
 
 The `cmsearch` tests below use each of the three Rfam models as
 queries against target database of 20,512 archaeal sequences ranging from
