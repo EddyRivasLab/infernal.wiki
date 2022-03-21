@@ -32,25 +32,26 @@ Example command:
 cmalign --cpu 8 -o RF00504.cpu8.stk RF00504.cm RF000504.fa > RF00504.cpu8.cmalign
 ```
 
-| Rfam accession | Rfam name | consensus length | `--cpu <n>` |   seconds | speedup vs `--cpu 1` | efficiency |
-|---|---|---|---|---|---|---|
-| RF00504 | Glycine              |    94 |  1 |     1559.5 |  1.0 | 1.000 |
-| RF00504 | Glycine              |    94 |  2 |      787.9 |  2.0 | 0.990 |
-| RF00504 | Glycine              |    94 |  4 |      397.1 |  3.9 | 0.982 |
-| RF00504 | Glycine              |    94 |  8 |      209.4 |  7.4 | 0.931 |
-| RF00504 | Glycine              |    94 | 16 |      161.0 |  9.7 | 0.606 |
+| Rfam accession | Rfam name | model length | `--cpu <n>` | seconds | speedup vs `--cpu 1` | efficiency |
+| -------------- | --------- | ---------------- | ----------- | ------- | -------------------- | ---------- |
+| RF00504 | Glycine              |    94 |  1 |      156.0 |  1.0 | 1.000 |
+| RF00504 | Glycine              |    94 |  2 |       78.8 |  2.0 | 0.990 |
+| RF00504 | Glycine              |    94 |  4 |       39.7 |  3.9 | 0.982 |
+| RF00504 | Glycine              |    94 |  8 |       20.9 |  7.4 | 0.931 |
+| RF00504 | Glycine              |    94 | 16 |       16.1 |  9.7 | 0.606 |
 |         |                      |       |    |            |      |       |
-| RF00174 | Cobalamin            |   190 |  1 |      332.2 |  1.0 | 1.000 |
-| RF00174 | Cobalamin            |   190 |  2 |      166.6 |  2.0 | 0.997 |
-| RF00174 | Cobalamin            |   190 |  4 |       84.5 |  3.9 | 0.983 |
-| RF00174 | Cobalamin            |   190 |  8 |       45.8 |  7.3 | 0.907 |
-| RF00174 | Cobalamin            |   190 | 16 |       32.1 | 10.3 | 0.646 |
+| RF00174 | Cobalamin            |   190 |  1 |       33.2 |  1.0 | 1.000 |
+| RF00174 | Cobalamin            |   190 |  2 |       16.7 |  2.0 | 0.997 |
+| RF00174 | Cobalamin            |   190 |  4 |        8.4 |  3.9 | 0.983 |
+| RF00174 | Cobalamin            |   190 |  8 |        4.6 |  7.3 | 0.907 |
+| RF00174 | Cobalamin            |   190 | 16 |        3.2 | 10.3 | 0.646 |
 |         |                      |       |    |            |      |       |
-| RF01959 | SSU_rRNA_archaea     |  1477 |  1 |     7392.7 |  1.0 | 1.000 |
-| RF01959 | SSU_rRNA_archaea     |  1477 |  2 |     3776.7 |  2.0 | 0.979 |
-| RF01959 | SSU_rRNA_archaea     |  1477 |  4 |     1918.1 |  3.9 | 0.964 |
-| RF01959 | SSU_rRNA_archaea     |  1477 |  8 |     1174.5 |  6.3 | 0.787 |
-| RF01959 | SSU_rRNA_archaea     |  1477 | 16 |     1046.1 |  7.1 | 0.442 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  1 |      739.3 |  1.0 | 1.000 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  2 |      377.7 |  2.0 | 0.979 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  4 |      191.8 |  3.9 | 0.964 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  8 |      117.4 |  6.3 | 0.787 |
+| RF01959 | SSU_rRNA_archaea     |  1477 | 16 |      104.6 |  7.1 | 0.442 |
+|         |                      |       |    |            |      |       |
 
 ###  How `cmcalibrate` scales on multiple threads
 
@@ -91,6 +92,15 @@ Example command:
 cmscan --verbose --cpu 8 Rfam.cm arc.n1000.fa > Rfam.arc.n1000.cpu8.cmscan
 ```
 
+| `--cpu <n>` | seconds | speedup vs `--cpu 1` | efficiency |
+| ----------- | ------- | -------------------- | ---------- |
+|  1 |    70338.5 |  1.0 | 1.000 |
+|  2 |    38464.1 |  1.8 | 0.914 |
+|  4 |    21286.6 |  3.3 | 0.826 |
+|  8 |    14590.8 |  4.8 | 0.603 |
+| 16 |    10113.7 |  7.0 | 0.435 |
+|    |            |      |       |
+
 ###  How `cmsearch` scales on multiple threads
 
 Example command:
@@ -100,23 +110,24 @@ cmsearch --cpu 8 RF00504 arc.fa > RF00504.arc.cpu8.cmsearch
 
 | Rfam accession | Rfam name | model length | `--cpu <n>` | seconds | speedup vs `--cpu 1` | efficiency |
 | -------------- | --------- | ---------------- | ----------- | ------- | -------------------- | ---------- |
-| RF00504 | Glycine              |    94 |  1 |     1564.0 |  1.0 | 1.000 |
-| RF00504 | Glycine              |    94 |  2 |      793.4 |  2.0 | 0.986 |
-| RF00504 | Glycine              |    94 |  4 |      392.0 |  4.0 | 0.998 |
-| RF00504 | Glycine              |    94 |  8 |      225.2 |  6.9 | 0.868 |
-| RF00504 | Glycine              |    94 | 16 |      122.0 | 12.8 | 0.801 |
+| RF00504 | Glycine              |    94 |  1 |      156.4 |  1.0 | 1.000 |
+| RF00504 | Glycine              |    94 |  2 |       79.3 |  2.0 | 0.986 |
+| RF00504 | Glycine              |    94 |  4 |       39.2 |  4.0 | 0.998 |
+| RF00504 | Glycine              |    94 |  8 |       22.5 |  6.9 | 0.868 |
+| RF00504 | Glycine              |    94 | 16 |       15.9 |  9.8 | 0.614 |
 |         |                      |       |    |            |      |       |
-| RF00174 | Cobalamin            |   190 |  1 |     4306.7 |  1.0 | 1.000 |
-| RF00174 | Cobalamin            |   190 |  2 |     2216.5 |  1.9 | 0.971 |
-| RF00174 | Cobalamin            |   190 |  4 |     1122.8 |  3.8 | 0.959 |
-| RF00174 | Cobalamin            |   190 |  8 |      728.9 |  5.9 | 0.739 |
-| RF00174 | Cobalamin            |   190 | 16 |      534.8 |  8.1 | 0.503 |
+| RF00174 | Cobalamin            |   190 |  1 |      430.7 |  1.0 | 1.000 |
+| RF00174 | Cobalamin            |   190 |  2 |      221.7 |  1.9 | 0.971 |
+| RF00174 | Cobalamin            |   190 |  4 |      112.3 |  3.8 | 0.959 |
+| RF00174 | Cobalamin            |   190 |  8 |       72.9 |  5.9 | 0.739 |
+| RF00174 | Cobalamin            |   190 | 16 |       74.5 |  5.8 | 0.361 |
 |         |                      |       |    |            |      |       |
-| RF01959 | SSU_rRNA_archaea     |  1477 |  1 |    38270.6 |  1.0 | 1.000 |
-| RF01959 | SSU_rRNA_archaea     |  1477 |  2 |    19401.4 |  2.0 | 0.986 |
-| RF01959 | SSU_rRNA_archaea     |  1477 |  4 |    10248.6 |  3.7 | 0.934 |
-| RF01959 | SSU_rRNA_archaea     |  1477 |  8 |     6178.4 |  6.2 | 0.774 |
-| RF01959 | SSU_rRNA_archaea     |  1477 | 16 |     2688.8 | 14.2 | 0.890 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  1 |     3827.1 |  1.0 | 1.000 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  2 |     1940.1 |  2.0 | 0.986 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  4 |     1024.9 |  3.7 | 0.934 |
+| RF01959 | SSU_rRNA_archaea     |  1477 |  8 |      617.8 |  6.2 | 0.774 |
+| RF01959 | SSU_rRNA_archaea     |  1477 | 16 |      522.3 |  7.3 | 0.458 |
+|         |                      |       |    |            |      |       |
 
 The `cmsearch` tests below use each of the three Rfam models as
 queries against target database of 20,512 archaeal sequences ranging from
