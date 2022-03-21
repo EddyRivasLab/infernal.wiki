@@ -103,7 +103,7 @@ cmscan --verbose --cpu 8 Rfam.cm arc.n1000.fa > Rfam.arc.n1000.cpu8.cmscan
 
 Example command:
 ```
-cmsearch --cpu 8 RF00504 arc.fa > RF00504.arc.cpu8.cmsearch
+cmsearch --cpu 8 RF00504.cm arc.fa > RF00504.arc.cpu8.cmsearch
 ```
 
 | Rfam accession | Rfam name | model length | `--cpu <n>` | seconds | speedup vs `--cpu 1` | efficiency |
